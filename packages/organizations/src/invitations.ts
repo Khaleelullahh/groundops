@@ -5,7 +5,7 @@ import { AppError, INVITATION_TTL_MS } from "@groundops/shared";
 import { inviteMemberSchema, type InviteMemberInput } from "@groundops/validation";
 import { and, desc, eq, gt, isNull } from "drizzle-orm";
 import { recordAudit } from "./audit";
-import { getAssignableRole } from "./roles";
+import { assertCanGrantRole, getAssignableRole } from "./roles";
 import { generateToken, hashToken } from "./tokens";
 
 const pending = and(isNull(invitations.acceptedAt), isNull(invitations.revokedAt));
@@ -26,9 +26,7 @@ export async function createInvitation(
 
   const invitation = await db.transaction(async (tx) => {
     const role = await getAssignableRole(tx, organizationId, roleId);
-    if (role.key === "owner" && !access.permissions.has("organization.ownership")) {
-      throw new AppError("FORBIDDEN", "Only owners can invite owners");
-    }
+    await assertCanGrantRole(tx, access.permissions, role.id);
     const [existingMember] = await tx
       .select({ id: organizationMembers.id })
       .from(organizationMembers)

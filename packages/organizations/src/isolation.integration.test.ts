@@ -175,6 +175,24 @@ describe("permissions within an organization", () => {
     await rejectsWith(listAuditLogs(db, memberA, orgA.id), "FORBIDDEN");
   });
 
+  it("rejects granting a role with permissions the actor does not hold", async () => {
+    const manager = await createUser("Manager");
+    const managerRole = await getSystemRole(db, "community_manager");
+    const adminRole = await getSystemRole(db, "administrator");
+    await db
+      .insert(organizationMembers)
+      .values({ organizationId: orgA.id, userId: manager.userId, roleId: managerRole.id });
+    await rejectsWith(
+      createInvitation(db, manager, orgA.id, { email: `admin-${suffix}@example.test`, roleId: adminRole.id }),
+      "FORBIDDEN",
+    );
+    const { invitation } = await createInvitation(db, manager, orgA.id, {
+      email: `peer-${suffix}@example.test`,
+      roleId: memberRoleId,
+    });
+    expect(invitation.roleId).toBe(memberRoleId);
+  });
+
   it("keeps at least one owner", async () => {
     const [ownerMembership] = await db
       .select()

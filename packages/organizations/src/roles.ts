@@ -1,5 +1,5 @@
 import type { Database } from "@groundops/database";
-import { roles } from "@groundops/database/schema";
+import { permissions, rolePermissions, roles } from "@groundops/database/schema";
 import { AppError } from "@groundops/shared";
 import { and, asc, eq, isNull, or } from "drizzle-orm";
 
@@ -34,4 +34,16 @@ export async function getSystemRole(db: Executor, key: string) {
     .where(and(isNull(roles.organizationId), eq(roles.key, key)));
   if (!role) throw new Error(`System role "${key}" is missing. Run "pnpm db:migrate".`);
   return role;
+}
+
+/** Prevents privilege escalation: a role can only be granted by someone who holds all of its permissions. */
+export async function assertCanGrantRole(db: Executor, granted: ReadonlySet<string>, roleId: string) {
+  const rows = await db
+    .select({ key: permissions.key })
+    .from(rolePermissions)
+    .innerJoin(permissions, eq(permissions.id, rolePermissions.permissionId))
+    .where(eq(rolePermissions.roleId, roleId));
+  if (rows.some(({ key }) => !granted.has(key))) {
+    throw new AppError("FORBIDDEN", "You can't grant a role with permissions you don't have");
+  }
 }

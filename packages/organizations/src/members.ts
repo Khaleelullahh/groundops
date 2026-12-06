@@ -4,7 +4,7 @@ import { authorize, type Actor } from "@groundops/permissions";
 import { AppError } from "@groundops/shared";
 import { and, asc, count, eq, ne } from "drizzle-orm";
 import { recordAudit } from "./audit";
-import { getAssignableRole } from "./roles";
+import { assertCanGrantRole, getAssignableRole } from "./roles";
 
 type Tx = Parameters<Parameters<Database["transaction"]>[0]>[0];
 
@@ -68,12 +68,10 @@ export async function changeMemberRole(
   return db.transaction(async (tx) => {
     const member = await getMember(tx, organizationId, input.memberId);
     const role = await getAssignableRole(tx, organizationId, input.roleId);
-    if (
-      (member.roleKey === "owner" || role.key === "owner") &&
-      !access.permissions.has("organization.ownership")
-    ) {
+    if (member.roleKey === "owner" && !access.permissions.has("organization.ownership")) {
       throw new AppError("FORBIDDEN", "Only owners can grant or revoke the Owner role");
     }
+    await assertCanGrantRole(tx, access.permissions, role.id);
     if (member.roleKey === "owner" && role.key !== "owner") {
       await assertAnotherOwner(tx, organizationId, member.id);
     }
