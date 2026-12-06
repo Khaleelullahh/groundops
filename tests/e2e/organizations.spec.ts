@@ -85,6 +85,12 @@ test("owner onboards, invites a member, and the member is confined to their acce
   await guest.getByLabel("Organization name").fill(`Guest Org ${run}`);
   await guest.getByRole("button", { name: "Create organization" }).click();
   await expect(guest).toHaveURL(new RegExp(`/o/guest-org-${run}$`));
+
+  await guest.goto(`/o/${slug}/settings`);
+  await guest.getByRole("button", { name: "Leave organization" }).click();
+  await expect(guest).toHaveURL(new RegExp(`/o/guest-org-${run}$`));
+  await guest.goto(`/o/${slug}`);
+  await expect(guest.getByRole("heading", { name: "Not found" })).toBeVisible();
   await guestContext.close();
 
   for (const path of ["", "/members", "/settings", "/audit"]) {
@@ -94,6 +100,7 @@ test("owner onboards, invites a member, and the member is confined to their acce
 
   await page.goto(`/o/${slug}/audit`);
   await expect(page.getByText("invitation.accepted")).toBeVisible();
+  await expect(page.getByText("member.left")).toBeVisible();
 });
 
 test("a user can reset a forgotten password", async ({ page, browser }) => {

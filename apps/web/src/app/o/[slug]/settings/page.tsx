@@ -1,10 +1,15 @@
 import { can } from "@groundops/permissions";
 import type { Metadata } from "next";
 import { DeleteOrganizationForm } from "@/components/organizations/delete-organization-form";
+import { RemoveMemberForm } from "@/components/organizations/member-forms";
 import { OrganizationForm } from "@/components/organizations/organization-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { TIMEZONES } from "@/lib/timezones";
-import { deleteOrganizationAction, updateOrganizationAction } from "@/server/actions/organizations";
+import {
+  deleteOrganizationAction,
+  removeMemberAction,
+  updateOrganizationAction,
+} from "@/server/actions/organizations";
 import { requireOrganizationAccess } from "@/server/session";
 
 export const metadata: Metadata = { title: "Settings" };
@@ -30,6 +35,18 @@ export default async function SettingsPage({ params }: PageProps<"/o/[slug]/sett
             timezones={TIMEZONES}
             submitLabel="Save changes"
             disabled={!canUpdate}
+          />
+        </CardContent>
+      </Card>
+      <Card>
+        <CardHeader>
+          <CardTitle>Leave organization</CardTitle>
+          <CardDescription>You lose access until someone invites you again.</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <RemoveMemberForm
+            action={removeMemberAction.bind(null, slug, access.membership.id)}
+            label="Leave organization"
           />
         </CardContent>
       </Card>
