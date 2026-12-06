@@ -135,3 +135,9 @@ test("a user can reset a forgotten password", async ({ page, browser }) => {
   await page.reload();
   await expect(page).toHaveURL(/\/sign-in/);
 });
+
+test("an expired session keeps the requested page for after sign-in", async ({ page, context, baseURL }) => {
+  await context.addCookies([{ name: "groundops.session_token", value: "expired", url: baseURL! }]);
+  await page.goto(`/o/acme-${run}/members?tab=invites`);
+  await expect(page).toHaveURL(`/sign-in?next=${encodeURIComponent(`/o/acme-${run}/members?tab=invites`)}`);
+});

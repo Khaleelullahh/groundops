@@ -4,6 +4,7 @@ import { isAppError } from "@groundops/shared";
 import { headers } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { cache } from "react";
+import { REQUEST_PATH_HEADER } from "@/lib/request-path";
 import { auth } from "./auth";
 import { db } from "./db";
 
@@ -25,7 +26,9 @@ export async function requireUser(next?: string): Promise<CurrentUser> {
 
 /** Resolves the signed-in user's access to an organization; renders 404 for non-members. */
 export const requireOrganizationAccess = cache(async (slug: string): Promise<OrganizationAccess> => {
-  const user = await requireUser(`/o/${slug}`);
+  const requestedPath = (await headers()).get(REQUEST_PATH_HEADER);
+  const home = `/o/${slug}`;
+  const user = await requireUser(requestedPath?.startsWith(home) ? requestedPath : home);
   try {
     return await resolveOrganizationAccess(db, { userId: user.id }, { slug });
   } catch (error) {
