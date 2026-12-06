@@ -2,10 +2,9 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { createDatabase } from "./client";
+import { loadWorkspaceEnv, workspaceRoot } from "./env";
 
-const migrationsFolder =
-  process.env.MIGRATIONS_DIR ??
-  path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../../drizzle/migrations");
+const migrationsFolder = process.env.MIGRATIONS_DIR ?? path.join(workspaceRoot, "drizzle/migrations");
 
 export async function runMigrations(connectionString: string) {
   const { db, pool } = createDatabase(connectionString, { max: 1 });
@@ -16,7 +15,10 @@ export async function runMigrations(connectionString: string) {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+const isEntrypoint = !!process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url);
+
+if (isEntrypoint) {
+  loadWorkspaceEnv();
   const url = process.env.DATABASE_URL;
   if (!url) throw new Error("DATABASE_URL is required");
   await runMigrations(url);

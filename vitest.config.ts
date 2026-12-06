@@ -1,5 +1,8 @@
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
+import { loadWorkspaceEnv } from "./packages/database/src/env";
+
+loadWorkspaceEnv();
 
 export default defineConfig({
   resolve: { tsconfigPaths: true },
