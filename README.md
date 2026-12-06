@@ -5,8 +5,8 @@
 GroundOps helps communities manage members, events, registrations, QR check-in, programs, partnerships,
 analytics and impact reporting in one self-hostable workspace.
 
-> Status: early development. Phase 0 (technical foundation) is in place; authentication and
-> multi-tenancy are next. See the [product specification](docs/spec/groundops-spec.md) for the roadmap.
+> Status: early development. The foundation, authentication, organizations, roles and invitations are in
+> place; community CRM is next. See the [product specification](docs/spec/groundops-spec.md) for the roadmap.
 
 ## Stack
 

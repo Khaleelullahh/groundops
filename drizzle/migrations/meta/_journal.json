@@ -8,6 +8,20 @@
       "when": 1796588660214,
       "tag": "0000_extensions",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796589167187,
+      "tag": "0001_identity_and_organizations",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796589167631,
+      "tag": "0002_tenancy_guards",
+      "breakpoints": true
     }
   ]
 }

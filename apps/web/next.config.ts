@@ -12,8 +12,17 @@ if (existsSync(rootEnvFile)) process.loadEnvFile(rootEnvFile);
 const nextConfig: NextConfig = {
   output: process.env.NEXT_OUTPUT === "standalone" ? "standalone" : undefined,
   outputFileTracingRoot: workspaceRoot,
-  transpilePackages: ["@groundops/database", "@groundops/shared"],
-  serverExternalPackages: ["pg"],
+  transpilePackages: [
+    "@groundops/auth",
+    "@groundops/database",
+    "@groundops/email",
+    "@groundops/organizations",
+    "@groundops/permissions",
+    "@groundops/shared",
+    "@groundops/validation",
+  ],
+  serverExternalPackages: ["pg", "nodemailer"],
+  experimental: { authInterrupts: true },
   cacheComponents: true,
   partialPrefetching: true,
   turbopack: {
