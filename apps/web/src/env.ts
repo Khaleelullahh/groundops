@@ -36,7 +36,9 @@ function withSecret(data: z.infer<typeof envSchema>): Env {
   return { ...data, BETTER_AUTH_SECRET: DEVELOPMENT_SECRET };
 }
 
-export function parseEnv(source: Record<string, string | undefined>): Env {
+export function parseEnv(input: Record<string, string | undefined>): Env {
+  // Blank values (e.g. `BETTER_AUTH_SECRET=` copied from .env.example) count as unset.
+  const source = Object.fromEntries(Object.entries(input).filter(([, value]) => value !== ""));
   // `next build` imports server modules without runtime secrets.
   if (source.NEXT_PHASE === "phase-production-build") {
     return withSecret(envSchema.parse({ ...BUILD_PLACEHOLDERS, ...source }));

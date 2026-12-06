@@ -21,6 +21,17 @@ describe("parseEnv", () => {
     expect(() => parseEnv({ ...base, BETTER_AUTH_SECRET: "short" })).toThrow(/BETTER_AUTH_SECRET/);
   });
 
+  it("treats blank values as unset", () => {
+    const env = parseEnv({ DATABASE_URL: "postgres://u:p@localhost:5432/db", BETTER_AUTH_SECRET: "" });
+    expect(env.BETTER_AUTH_SECRET.length).toBeGreaterThanOrEqual(32);
+    const build = parseEnv({
+      NEXT_PHASE: "phase-production-build",
+      NODE_ENV: "production",
+      BETTER_AUTH_SECRET: "",
+    });
+    expect(build.BETTER_AUTH_SECRET.length).toBeGreaterThanOrEqual(32);
+  });
+
   it("uses placeholders during next build", () => {
     const env = parseEnv({ NEXT_PHASE: "phase-production-build" });
     expect(env.DATABASE_URL).toContain("localhost");
