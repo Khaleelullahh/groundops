@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { Button } from "@/components/ui/button";
 
 export default function Home() {
@@ -16,10 +15,10 @@ export default function Home() {
       </div>
       <div className="flex gap-3">
         <Button asChild size="lg">
-          <Link href="/sign-up">Get started</Link>
+          <a href="https://github.com/Khaleelullahh/groundops">View on GitHub</a>
         </Button>
         <Button asChild size="lg" variant="outline">
-          <Link href="/sign-in">Sign in</Link>
+          <a href="https://github.com/Khaleelullahh/groundops/tree/main/docs">Read the docs</a>
         </Button>
       </div>
     </main>
