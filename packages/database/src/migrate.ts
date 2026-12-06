@@ -4,9 +4,8 @@ import { migrate } from "drizzle-orm/node-postgres/migrator";
 import { createDatabase } from "./client";
 import { loadWorkspaceEnv, workspaceRoot } from "./env";
 
-const migrationsFolder = process.env.MIGRATIONS_DIR ?? path.join(workspaceRoot, "drizzle/migrations");
-
 export async function runMigrations(connectionString: string) {
+  const migrationsFolder = process.env.MIGRATIONS_DIR ?? path.join(workspaceRoot, "drizzle/migrations");
   const { db, pool } = createDatabase(connectionString, { max: 1 });
   try {
     await migrate(db, { migrationsFolder });
