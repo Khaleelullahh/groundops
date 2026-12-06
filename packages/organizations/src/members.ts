@@ -64,8 +64,8 @@ export async function changeMemberRole(
   organizationId: string,
   input: { memberId: string; roleId: string },
 ) {
-  const access = await authorize(db, actor, { organizationId }, "members.manage");
   return db.transaction(async (tx) => {
+    const access = await authorize(tx, actor, { organizationId }, "members.manage", { lock: true });
     const member = await getMember(tx, organizationId, input.memberId);
     const role = await getAssignableRole(tx, organizationId, input.roleId);
     if (member.roleKey === "owner" && !access.permissions.has("organization.ownership")) {
@@ -94,8 +94,8 @@ export async function changeMemberRole(
 
 /** Removes a member (or lets a member leave). Returns true when the actor removed themselves. */
 export async function removeMember(db: Database, actor: Actor, organizationId: string, memberId: string) {
-  const access = await authorize(db, actor, { organizationId });
   return db.transaction(async (tx) => {
+    const access = await authorize(tx, actor, { organizationId }, undefined, { lock: true });
     const member = await getMember(tx, organizationId, memberId);
     const isSelf = member.userId === actor.userId;
     if (!isSelf && !access.permissions.has("members.manage")) {

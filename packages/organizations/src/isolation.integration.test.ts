@@ -205,6 +205,36 @@ describe("permissions within an organization", () => {
     await rejectsWith(removeMember(db, ownerA, orgA.id, ownerMembership!.id), "CONFLICT");
   });
 
+  it("re-checks permissions against role changes that commit while a deletion is pending", async () => {
+    const founder = await createUser("Founder");
+    const coOwner = await createUser("CoOwner");
+    const org = await createOrganization(db, founder, profile("Org Race", "org-race"));
+    const ownerRole = await getSystemRole(db, "owner");
+    const [coOwnerMembership] = await db
+      .insert(organizationMembers)
+      .values({ organizationId: org.id, userId: coOwner.userId, roleId: ownerRole.id })
+      .returning();
+
+    let releaseDemotion!: () => void;
+    let demoted!: () => void;
+    const demotedSignal = new Promise<void>((resolve) => (demoted = resolve));
+    const demotion = db.transaction(async (tx) => {
+      await tx
+        .update(organizationMembers)
+        .set({ roleId: memberRoleId })
+        .where(eq(organizationMembers.id, coOwnerMembership!.id));
+      demoted();
+      await new Promise<void>((resolve) => (releaseDemotion = resolve));
+    });
+    await demotedSignal;
+    const deletion = deleteOrganization(db, coOwner, org.id);
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    releaseDemotion();
+    await demotion;
+    await rejectsWith(deletion, "FORBIDDEN");
+    await expect(resolveOrganizationAccess(db, founder, { organizationId: org.id })).resolves.toBeTruthy();
+  });
+
   it("revokes access as soon as a membership is suspended", async () => {
     const outsider = await createUser("Suspended");
     await db.insert(organizationMembers).values({

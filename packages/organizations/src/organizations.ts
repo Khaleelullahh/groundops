@@ -52,9 +52,9 @@ export async function updateOrganization(
   organizationId: string,
   input: UpdateOrganizationInput,
 ) {
-  await authorize(db, actor, { organizationId }, "organization.update");
   const data = updateOrganizationSchema.parse(input);
   return db.transaction(async (tx) => {
+    await authorize(tx, actor, { organizationId }, "organization.update", { lock: true });
     const [organization] = await tx
       .update(organizations)
       .set(data)
@@ -72,8 +72,8 @@ export async function updateOrganization(
 }
 
 export async function deleteOrganization(db: Database, actor: Actor, organizationId: string) {
-  await authorize(db, actor, { organizationId }, "organization.delete");
   await db.transaction(async (tx) => {
+    await authorize(tx, actor, { organizationId }, "organization.delete", { lock: true });
     await tx.update(organizations).set({ deletedAt: new Date() }).where(eq(organizations.id, organizationId));
     await recordAudit(tx, {
       organizationId,

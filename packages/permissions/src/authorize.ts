@@ -13,6 +13,17 @@ export type Actor = { userId: string };
 
 export type OrganizationRef = { organizationId: string } | { slug: string };
 
+/** A database handle or transaction. */
+export type Executor = Pick<Database, "select">;
+
+export type AccessOptions = {
+  /**
+   * Locks the actor's membership row (`FOR SHARE`) until the surrounding transaction ends, so a
+   * concurrent role change or removal cannot revoke access between this check and the write.
+   */
+  lock?: boolean;
+};
+
 export type OrganizationAccess = {
   userId: string;
   organization: typeof organizations.$inferSelect;
@@ -27,12 +38,23 @@ export type OrganizationAccess = {
  * active member, so callers cannot probe for other organizations.
  */
 export async function resolveOrganizationAccess(
-  db: Database,
+  db: Executor,
   actor: Actor,
   ref: OrganizationRef,
+  options: AccessOptions = {},
 ): Promise<OrganizationAccess> {
   const orgFilter =
     "slug" in ref ? eq(organizations.slug, ref.slug) : eq(organizations.id, ref.organizationId);
+
+  if (options.lock) {
+    // Lock first, then read with a fresh snapshot, so the check sees any role change that committed meanwhile.
+    await db
+      .select({ id: organizationMembers.id })
+      .from(organizationMembers)
+      .innerJoin(organizations, eq(organizations.id, organizationMembers.organizationId))
+      .where(and(orgFilter, eq(organizationMembers.userId, actor.userId)))
+      .for("share", { of: organizationMembers });
+  }
 
   const [row] = await db
     .select({ organization: organizations, membership: organizationMembers, role: roles })
@@ -82,12 +104,13 @@ export function assertCan(access: OrganizationAccess, permission: PermissionKey 
  * required permission(s).
  */
 export async function authorize(
-  db: Database,
+  db: Executor,
   actor: Actor,
   ref: OrganizationRef,
   permission?: PermissionKey | readonly PermissionKey[],
+  options?: AccessOptions,
 ): Promise<OrganizationAccess> {
-  const access = await resolveOrganizationAccess(db, actor, ref);
+  const access = await resolveOrganizationAccess(db, actor, ref, options);
   if (permission) assertCan(access, permission);
   return access;
 }
