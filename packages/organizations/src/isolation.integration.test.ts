@@ -13,6 +13,7 @@ import {
   deleteOrganization,
   getSystemRole,
   listAuditLogs,
+  listGrantableRoles,
   listMembers,
   listPendingInvitations,
   removeMember,
@@ -191,6 +192,13 @@ describe("permissions within an organization", () => {
       roleId: memberRoleId,
     });
     expect(invitation.roleId).toBe(memberRoleId);
+
+    const managerAccess = await resolveOrganizationAccess(db, manager, { organizationId: orgA.id });
+    const grantable = (await listGrantableRoles(db, orgA.id, managerAccess.permissions)).map((r) => r.key);
+    expect(grantable).toContain("member");
+    expect(grantable).toContain("community_manager");
+    expect(grantable).not.toContain("administrator");
+    expect(grantable).not.toContain("owner");
   });
 
   it("keeps at least one owner", async () => {

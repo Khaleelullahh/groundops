@@ -18,6 +18,21 @@ export async function listAssignableRoles(db: Executor, organizationId: string) 
     .orderBy(asc(roles.createdAt));
 }
 
+/** Assignable roles the actor may grant, i.e. those whose permissions are all in `granted`. */
+export async function listGrantableRoles(db: Executor, organizationId: string, granted: ReadonlySet<string>) {
+  const [assignable, grants] = await Promise.all([
+    listAssignableRoles(db, organizationId),
+    db
+      .select({ roleId: rolePermissions.roleId, key: permissions.key })
+      .from(rolePermissions)
+      .innerJoin(permissions, eq(permissions.id, rolePermissions.permissionId))
+      .innerJoin(roles, eq(roles.id, rolePermissions.roleId))
+      .where(assignableRolesFilter(organizationId)),
+  ]);
+  const ungrantable = new Set(grants.filter(({ key }) => !granted.has(key)).map(({ roleId }) => roleId));
+  return assignable.filter((role) => !ungrantable.has(role.id));
+}
+
 export async function getAssignableRole(db: Executor, organizationId: string, roleId: string) {
   const [role] = await db
     .select({ id: roles.id, key: roles.key, name: roles.name })

@@ -1,4 +1,4 @@
-import { listAssignableRoles, listMembers, listPendingInvitations } from "@groundops/organizations";
+import { listGrantableRoles, listMembers, listPendingInvitations } from "@groundops/organizations";
 import { can } from "@groundops/permissions";
 import type { Metadata } from "next";
 import { forbidden } from "next/navigation";
@@ -25,15 +25,14 @@ export default async function MembersPage({ params }: PageProps<"/o/[slug]/membe
 
   const actor = { userId: access.userId };
   const organizationId = access.organization.id;
-  const [members, invitations, roles] = await Promise.all([
+  const [members, invitations, grantableRoles] = await Promise.all([
     listMembers(db, actor, organizationId),
     listPendingInvitations(db, actor, organizationId),
-    listAssignableRoles(db, organizationId),
+    listGrantableRoles(db, organizationId, access.permissions),
   ]);
   const canManage = can(access, "members.manage");
   const canInvite = can(access, "members.invite");
   const canOwn = can(access, "organization.ownership");
-  const grantableRoles = canOwn ? roles : roles.filter((r) => r.key !== "owner");
 
   return (
     <div className="space-y-6">
