@@ -10,8 +10,14 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@groundops/auth": "workspace:*",
     "@groundops/database": "workspace:*",
+    "@groundops/email": "workspace:*",
+    "@groundops/organizations": "workspace:*",
+    "@groundops/permissions": "workspace:*",
     "@groundops/shared": "workspace:*",
+    "@groundops/validation": "workspace:*",
+    "better-auth": "^1.7.29",
     "class-variance-authority": "^0.7.1",
     "cn": "^0.5.2",
     "drizzle-orm": "^0.45.4",

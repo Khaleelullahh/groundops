@@ -42,6 +42,10 @@ Integration tests (`*.integration.test.ts`) run against `TEST_DATABASE_URL`; doc
 Variables are validated at startup in `apps/web/src/env.ts`; the app refuses to start with a list of every
 invalid value. See `.env.example` for the full list.
 
+`BETTER_AUTH_SECRET` is required in production (`openssl rand -base64 32`); development falls back to a fixed
+insecure value. Emails (verification, password reset, invitations) go to Mailpit at http://localhost:8025.
+Without `SMTP_HOST` they are printed to the server log instead.
+
 ## Database changes
 
 1. Edit the schema in `packages/database/src/schema`.

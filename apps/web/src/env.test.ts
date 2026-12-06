@@ -14,6 +14,13 @@ describe("parseEnv", () => {
     );
   });
 
+  it("requires BETTER_AUTH_SECRET in production only", () => {
+    const base = { DATABASE_URL: "postgres://u:p@localhost:5432/db" };
+    expect(() => parseEnv({ ...base, NODE_ENV: "production" })).toThrow(/BETTER_AUTH_SECRET/);
+    expect(parseEnv(base).BETTER_AUTH_SECRET.length).toBeGreaterThanOrEqual(32);
+    expect(() => parseEnv({ ...base, BETTER_AUTH_SECRET: "short" })).toThrow(/BETTER_AUTH_SECRET/);
+  });
+
   it("uses placeholders during next build", () => {
     const env = parseEnv({ NEXT_PHASE: "phase-production-build" });
     expect(env.DATABASE_URL).toContain("localhost");

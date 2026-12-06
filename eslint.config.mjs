@@ -9,6 +9,9 @@ export default defineConfig([
   prettier,
   {
     settings: { next: { rootDir: "apps/web/" } },
+    rules: {
+      "@typescript-eslint/no-unused-vars": ["warn", { argsIgnorePattern: "^_", varsIgnorePattern: "^_" }],
+    },
   },
   globalIgnores([
     "**/.next/**",

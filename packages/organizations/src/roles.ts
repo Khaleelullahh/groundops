@@ -1,0 +1,37 @@
+import type { Database } from "@groundops/database";
+import { roles } from "@groundops/database/schema";
+import { AppError } from "@groundops/shared";
+import { and, asc, eq, isNull, or } from "drizzle-orm";
+
+type Executor = Pick<Database, "select">;
+
+/** Roles assignable within an organization: system roles plus the organization's custom roles. */
+export function assignableRolesFilter(organizationId: string) {
+  return or(isNull(roles.organizationId), eq(roles.organizationId, organizationId));
+}
+
+export async function listAssignableRoles(db: Executor, organizationId: string) {
+  return db
+    .select({ id: roles.id, key: roles.key, name: roles.name, description: roles.description })
+    .from(roles)
+    .where(assignableRolesFilter(organizationId))
+    .orderBy(asc(roles.createdAt));
+}
+
+export async function getAssignableRole(db: Executor, organizationId: string, roleId: string) {
+  const [role] = await db
+    .select({ id: roles.id, key: roles.key, name: roles.name })
+    .from(roles)
+    .where(and(eq(roles.id, roleId), assignableRolesFilter(organizationId)));
+  if (!role) throw new AppError("VALIDATION", "Unknown role");
+  return role;
+}
+
+export async function getSystemRole(db: Executor, key: string) {
+  const [role] = await db
+    .select({ id: roles.id, key: roles.key, name: roles.name })
+    .from(roles)
+    .where(and(isNull(roles.organizationId), eq(roles.key, key)));
+  if (!role) throw new Error(`System role "${key}" is missing. Run "pnpm db:migrate".`);
+  return role;
+}

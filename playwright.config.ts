@@ -16,6 +16,7 @@ export default defineConfig({
     : {
         command: `pnpm --filter @groundops/web start --port ${port}`,
         url: `${baseURL}/api/health`,
+        env: { APP_URL: baseURL },
         reuseExistingServer: !process.env.CI,
         timeout: 120_000,
       },
