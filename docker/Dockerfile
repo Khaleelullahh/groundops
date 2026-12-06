@@ -6,8 +6,13 @@ WORKDIR /app
 FROM base AS deps
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/
+COPY packages/auth/package.json packages/auth/
 COPY packages/database/package.json packages/database/
+COPY packages/email/package.json packages/email/
+COPY packages/organizations/package.json packages/organizations/
+COPY packages/permissions/package.json packages/permissions/
 COPY packages/shared/package.json packages/shared/
+COPY packages/validation/package.json packages/validation/
 RUN pnpm install --frozen-lockfile
 
 FROM deps AS build
